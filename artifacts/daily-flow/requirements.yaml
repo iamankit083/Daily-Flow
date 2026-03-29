@@ -1,0 +1,14 @@
+packages:
+  "recharts": "Used for the analytics charts (weekly stats, completion rates, habit progress)."
+  "framer-motion": "Used for page transitions, interactive hover states, and smooth UI animations."
+  "date-fns": "Used for formatting dates, calculating the heatmap grid, and general date manipulation."
+  "canvas-confetti": "Used for delightful micro-interactions when a user completes a habit."
+  "@types/canvas-confetti": "TypeScript definitions for canvas-confetti."
+
+images: []
+
+notes:
+  - "JWT Authentication uses localStorage to store the 'dailyflow_token'."
+  - "A global fetch interceptor is implemented in App.tsx to automatically inject the Authorization header into all API requests made by the generated hooks."
+  - "The AI Coach SSE streaming bypasses the generated Orval hooks to directly consume the text/event-stream using the native fetch API and a custom hook."
+  - "Assuming Shadcn UI components exist in the repository as per the provided directory structure."

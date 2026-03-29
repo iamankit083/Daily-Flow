@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DailyFlow API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: habits
+    description: Habit management
+  - name: completions
+    description: Habit completions
+  - name: analytics
+    description: Analytics and streaks
+  - name: ai-coach
+    description: AI coaching chat
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,289 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /habits:
+    get:
+      operationId: getHabits
+      tags: [habits]
+      summary: Get all habits for current user
+      responses:
+        "200":
+          description: List of habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+    post:
+      operationId: createHabit
+      tags: [habits]
+      summary: Create a new habit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHabitBody"
+      responses:
+        "201":
+          description: Habit created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  /habits/{id}:
+    put:
+      operationId: updateHabit
+      tags: [habits]
+      summary: Update a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHabitBody"
+      responses:
+        "200":
+          description: Habit updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+    delete:
+      operationId: deleteHabit
+      tags: [habits]
+      summary: Delete a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Habit deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /completions/today:
+    get:
+      operationId: getTodayCompletions
+      tags: [completions]
+      summary: Get today's completions
+      responses:
+        "200":
+          description: Today's completions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Completion"
+
+  /completions/toggle:
+    post:
+      operationId: toggleCompletion
+      tags: [completions]
+      summary: Toggle habit completion for today
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToggleCompletionBody"
+      responses:
+        "200":
+          description: Completion toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToggleCompletionResponse"
+
+  /completions/heatmap:
+    get:
+      operationId: getHeatmapData
+      tags: [completions]
+      summary: Get heatmap data for the past year
+      responses:
+        "200":
+          description: Heatmap data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapDay"
+
+  /analytics/streaks:
+    get:
+      operationId: getStreaks
+      tags: [analytics]
+      summary: Get streak data for all habits
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
+  /analytics/weekly:
+    get:
+      operationId: getWeeklyStats
+      tags: [analytics]
+      summary: Get weekly completion stats
+      responses:
+        "200":
+          description: Weekly stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyStat"
+
+  /analytics/habit-progress:
+    get:
+      operationId: getHabitProgress
+      tags: [analytics]
+      summary: Get per-habit progress data for charts
+      responses:
+        "200":
+          description: Habit progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HabitProgress"
+
+  /ai-coach/chat:
+    post:
+      operationId: sendCoachMessage
+      tags: [ai-coach]
+      summary: Send a message to the AI coach (SSE stream)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachMessageBody"
+      responses:
+        "200":
+          description: SSE stream of AI response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai-coach/history:
+    get:
+      operationId: getCoachHistory
+      tags: [ai-coach]
+      summary: Get AI coach conversation history
+      responses:
+        "200":
+          description: Conversation history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CoachMessage"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +325,323 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+      required:
+        - email
+        - password
+        - name
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - createdAt
+
+    Habit:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+        targetDays:
+          type: array
+          items:
+            type: integer
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - frequency
+        - color
+        - icon
+        - isActive
+        - createdAt
+
+    CreateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+        targetDays:
+          type: array
+          items:
+            type: integer
+      required:
+        - name
+        - frequency
+        - color
+        - icon
+
+    UpdateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+        targetDays:
+          type: array
+          items:
+            type: integer
+        isActive:
+          type: boolean
+
+    Completion:
+      type: object
+      properties:
+        id:
+          type: string
+        habitId:
+          type: string
+        userId:
+          type: string
+        completedDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - habitId
+        - userId
+        - completedDate
+        - createdAt
+
+    ToggleCompletionBody:
+      type: object
+      properties:
+        habitId:
+          type: string
+      required:
+        - habitId
+
+    ToggleCompletionResponse:
+      type: object
+      properties:
+        completed:
+          type: boolean
+        completion:
+          $ref: "#/components/schemas/Completion"
+          nullable: true
+      required:
+        - completed
+
+    HeatmapDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        count:
+          type: integer
+        total:
+          type: integer
+      required:
+        - date
+        - count
+        - total
+
+    StreakData:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalCompletions:
+          type: integer
+        completionRate:
+          type: number
+        habitStreaks:
+          type: array
+          items:
+            $ref: "#/components/schemas/HabitStreak"
+      required:
+        - currentStreak
+        - longestStreak
+        - totalCompletions
+        - completionRate
+        - habitStreaks
+
+    HabitStreak:
+      type: object
+      properties:
+        habitId:
+          type: string
+        habitName:
+          type: string
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        color:
+          type: string
+        icon:
+          type: string
+      required:
+        - habitId
+        - habitName
+        - currentStreak
+        - longestStreak
+        - color
+        - icon
+
+    WeeklyStat:
+      type: object
+      properties:
+        day:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
+      required:
+        - day
+        - completed
+        - total
+
+    HabitProgress:
+      type: object
+      properties:
+        habitId:
+          type: string
+        habitName:
+          type: string
+        color:
+          type: string
+        completionRate:
+          type: number
+        weeklyData:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyStat"
+      required:
+        - habitId
+        - habitName
+        - color
+        - completionRate
+        - weeklyData
+
+    CoachMessageBody:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    CoachMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - role
+        - content
+        - createdAt
