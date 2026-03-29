@@ -34,6 +34,7 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@replit/*'
   - stripe-replit-sync
+  - framer-motion
 
 onlyBuiltDependencies:
   - '@swc/core'
